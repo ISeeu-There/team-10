@@ -1,0 +1,6 @@
+{
+  "name": "STREET TEAM FC",
+  "description": "Modern Bento Grid homepage for fictional street football club Street Team FC featuring interactive player roster, match schedule, live countdown, team history, merch drops, and club sponsors.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
