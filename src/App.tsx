@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Dashboard } from './components/Dashboard';
 import { AdBanner } from './components/AdBanner';
 import { PlayerCard } from './components/PlayerCard';
 import { TeamHero } from './components/TeamHero';
@@ -53,6 +54,8 @@ export default function App() {
     setSelectedPlayerForModal(player);
   };
 
+  const [isDashboardOpen, setIsDashboardOpen] = useState(false);
+
   return (
     <div className="min-h-screen bg-[#0b0c0e] text-white selection:bg-red-600 selection:text-white flex flex-col items-center justify-start p-3 sm:p-5 lg:p-7 relative overflow-x-hidden">
       
@@ -65,10 +68,11 @@ export default function App() {
       <div className="w-full max-w-[1440px] mx-auto space-y-4 md:space-y-5 relative z-10">
 
         {/* 1. Top Advertisement / Sponsor Banner */}
-        <section id="banner" aria-label="Official Club Banner">
+        <section id="banner" aria-label="Official Club Banner" className="relative">
           <AdBanner
             onOpenPartners={() => setIsPartnersModalOpen(true)}
             onOpenMerch={() => setIsMerchModalOpen(true)}
+            onOpenDashboard={() => setIsDashboardOpen(true)}
           />
         </section>
 
@@ -187,6 +191,11 @@ export default function App() {
         isOpen={isPartnersModalOpen}
         onClose={() => setIsPartnersModalOpen(false)}
       />
+
+      {/* Admin Dashboard */}
+      {isDashboardOpen && (
+        <Dashboard onClose={() => setIsDashboardOpen(false)} />
+      )}
 
     </div>
   );

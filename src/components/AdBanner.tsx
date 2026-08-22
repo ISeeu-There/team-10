@@ -1,14 +1,15 @@
 import React from 'react';
 import { ClubBadge } from './ClubBadge';
 import { SponsorLogo } from './SponsorLogo';
-import { Sparkles, ArrowRight } from 'lucide-react';
+import { Sparkles, ArrowRight, LayoutDashboard } from 'lucide-react';
 
 interface AdBannerProps {
   onOpenPartners?: () => void;
   onOpenMerch?: () => void;
+  onOpenDashboard?: () => void;
 }
 
-export const AdBanner: React.FC<AdBannerProps> = ({ onOpenPartners, onOpenMerch }) => {
+export const AdBanner: React.FC<AdBannerProps> = ({ onOpenPartners, onOpenMerch, onOpenDashboard }) => {
   return (
     <div className="w-full relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0d0e12] via-[#14161d] to-[#0d0e12] border border-zinc-800/80 shadow-2xl">
       {/* Background athletic red light streaks */}
@@ -79,25 +80,40 @@ export const AdBanner: React.FC<AdBannerProps> = ({ onOpenPartners, onOpenMerch 
           </div>
         </div>
 
-        {/* Right: Partner Logos + CTA */}
-        <div className="flex items-center gap-3 md:gap-5 shrink-0">
-          <div className="flex items-center gap-3 md:gap-4 px-2 text-zinc-300">
+        {/* Right: Partner Logos + CTAs */}
+        <div className="flex items-center gap-3 md:gap-4 shrink-0">
+          <div className="hidden sm:flex items-center gap-3 md:gap-4 px-2 text-zinc-300">
+            <SponsorLogo sponsor="emirates" className="h-6 hover:scale-105 transition-transform" />
+            <div className="h-4 w-px bg-zinc-800"></div>
             <SponsorLogo sponsor="adidas" className="w-9 h-6 text-zinc-300 hover:text-white transition-colors" />
             <div className="h-4 w-px bg-zinc-800"></div>
-            <SponsorLogo sponsor="gatorade" className="w-7 h-6 hover:scale-105 transition-transform" />
+            <SponsorLogo sponsor="hp" className="h-6 hover:scale-105 transition-transform" />
             <div className="h-4 w-px bg-zinc-800"></div>
-            <SponsorLogo sponsor="bodyarmor" className="h-5 hover:scale-105 transition-transform" />
+            <SponsorLogo sponsor="bmw" className="h-6 hover:scale-105 transition-transform" />
           </div>
 
-          <button
-            onClick={onOpenPartners}
-            className="px-3.5 py-1.5 rounded-full border border-red-500/60 bg-red-950/40 hover:bg-red-600 hover:text-white hover:border-red-500 text-red-400 text-[11px] font-bold tracking-wider uppercase transition-all duration-200 shadow-[0_0_15px_-3px_rgba(225,29,72,0.3)] hover:shadow-[0_0_20px_rgba(225,29,72,0.6)] cursor-pointer"
-          >
-            Official Partners
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={onOpenPartners}
+              className="px-3.5 py-1.5 rounded-full border border-red-500/60 bg-red-950/40 hover:bg-red-600 hover:text-white hover:border-red-500 text-red-400 text-[11px] font-bold tracking-wider uppercase transition-all duration-200 shadow-[0_0_15px_-3px_rgba(225,29,72,0.3)] hover:shadow-[0_0_20px_rgba(225,29,72,0.6)] cursor-pointer"
+            >
+              Partners
+            </button>
+
+            {onOpenDashboard && (
+              <button
+                onClick={onOpenDashboard}
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-zinc-700 bg-zinc-900/90 hover:bg-zinc-800 hover:border-red-500/80 hover:text-white text-zinc-300 text-[11px] font-bold tracking-wider uppercase transition-all duration-200 shadow-md cursor-pointer group active:scale-95"
+              >
+                <LayoutDashboard className="w-3.5 h-3.5 text-red-400 group-hover:scale-110 transition-transform" />
+                <span>Dashboard</span>
+              </button>
+            )}
+          </div>
         </div>
 
       </div>
     </div>
   );
 };
+
