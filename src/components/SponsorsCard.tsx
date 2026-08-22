@@ -49,8 +49,8 @@ export const SponsorsCard: React.FC<SponsorsCardProps> = ({
 
       {/* Bottom Sub-text */}
       <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-between text-[10px] font-bold text-zinc-500 uppercase tracking-wider">
-        <span>Global Partners</span>
-        <span className="text-red-500/80">Official Kit & Hydration</span>
+        <span>Global Alliances</span>
+        <span className="text-red-400">Official Club Sponsors</span>
       </div>
 
     </div>

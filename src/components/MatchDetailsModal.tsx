@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Match } from '../types';
 import { ClubBadge } from './ClubBadge';
 import { X, MapPin, Calendar, Clock, ShieldCheck, Ticket, Users, Check, Flame, Target } from 'lucide-react';
@@ -14,6 +14,16 @@ export const MatchDetailsModal: React.FC<MatchDetailsModalProps> = ({ match, onC
   const [ticketType, setTicketType] = useState<'standard' | 'vip'>('standard');
   const [ticketBooked, setTicketBooked] = useState(false);
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    if (match) {
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [match, onClose]);
+
   if (!match) return null;
 
   const isNextMatch = match.status === 'upcoming';
@@ -22,12 +32,16 @@ export const MatchDetailsModal: React.FC<MatchDetailsModalProps> = ({ match, onC
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+      <div
+        onClick={onClose}
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md cursor-pointer"
+      >
         <motion.div
+          onClick={(e) => e.stopPropagation()}
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="relative w-full max-w-2xl bg-[#121319] border border-zinc-700/80 rounded-2xl p-6 shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto"
+          className="relative w-full max-w-2xl bg-[#121319] border border-zinc-700/80 rounded-2xl p-6 shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto cursor-default"
         >
           {/* Close button */}
           <button
@@ -258,7 +272,7 @@ export const MatchDetailsModal: React.FC<MatchDetailsModalProps> = ({ match, onC
                       }`}
                     >
                       <div className="text-xs font-black uppercase">Standard Bleachers</div>
-                      <div className="font-heading text-xl font-black text-white mt-1">$25</div>
+                      <div className="font-heading text-xl font-black text-white mt-1">DA25</div>
                     </button>
 
                     <button
@@ -270,7 +284,7 @@ export const MatchDetailsModal: React.FC<MatchDetailsModalProps> = ({ match, onC
                       }`}
                     >
                       <div className="text-xs font-black uppercase">VIP Cage-Side</div>
-                      <div className="font-heading text-xl font-black text-red-500 mt-1">$65</div>
+                      <div className="font-heading text-xl font-black text-red-500 mt-1">DA65</div>
                     </button>
                   </div>
 
@@ -298,7 +312,7 @@ export const MatchDetailsModal: React.FC<MatchDetailsModalProps> = ({ match, onC
                       onClick={() => setTicketBooked(true)}
                       className="px-5 py-2.5 rounded-full bg-red-600 hover:bg-red-500 text-white font-bold text-xs tracking-wider uppercase transition-all shadow-[0_0_20px_rgba(225,29,72,0.5)] cursor-pointer"
                     >
-                      Book Pass (${totalPrice})
+                      Book Pass (DA{totalPrice})
                     </button>
                   </div>
                 </div>

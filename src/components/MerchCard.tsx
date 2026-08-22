@@ -83,7 +83,7 @@ export const MerchCard: React.FC<MerchCardProps> = ({ onShopNow }) => {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent flex flex-col justify-end p-2">
             <span className="text-[10px] font-black text-red-400 uppercase leading-none">HOODIE</span>
-            <span className="text-xs font-black text-white">$110</span>
+            <span className="text-xs font-black text-white">DA110</span>
           </div>
         </div>
 

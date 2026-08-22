@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { MerchProduct } from '../types';
 import { X, ShoppingBag, Check, Flame, ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -19,6 +19,16 @@ export const MerchShopModal: React.FC<MerchShopModalProps> = ({
   const [cartCount, setCartCount] = useState(0);
   const [addedAlert, setAddedAlert] = useState(false);
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    if (isOpen) {
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleAddToCart = () => {
@@ -29,12 +39,16 @@ export const MerchShopModal: React.FC<MerchShopModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+      <div
+        onClick={onClose}
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md cursor-pointer"
+      >
         <motion.div
+          onClick={(e) => e.stopPropagation()}
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="relative w-full max-w-4xl bg-[#121319] border border-zinc-700/80 rounded-2xl p-6 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
+          className="relative w-full max-w-4xl bg-[#121319] border border-zinc-700/80 rounded-2xl p-6 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col cursor-default"
         >
           {/* Close & Cart Header */}
           <div className="flex items-center justify-between pb-4 border-b border-zinc-800 shrink-0">
@@ -85,7 +99,7 @@ export const MerchShopModal: React.FC<MerchShopModalProps> = ({
                     {selectedProduct.name}
                   </h3>
                   <span className="font-heading text-2xl font-black text-red-500">
-                    ${selectedProduct.price}
+                    DA{selectedProduct.price}
                   </span>
                 </div>
 
@@ -122,7 +136,7 @@ export const MerchShopModal: React.FC<MerchShopModalProps> = ({
                     className="w-full py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs tracking-wider uppercase flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(225,29,72,0.5)] transition-all cursor-pointer"
                   >
                     <ShoppingBag className="w-4 h-4" />
-                    <span>Add to Bag • ${selectedProduct.price}</span>
+                    <span>Add to Bag • DA{selectedProduct.price}</span>
                   </button>
 
                   {addedAlert && (
@@ -167,7 +181,7 @@ export const MerchShopModal: React.FC<MerchShopModalProps> = ({
                       {item.name}
                     </div>
                     <div className="text-[10px] text-zinc-500 font-medium">{item.category}</div>
-                    <div className="font-heading text-base font-black text-red-500">${item.price}</div>
+                    <div className="font-heading text-base font-black text-red-500">DA{item.price}</div>
                   </div>
 
                   <span className="text-[10px] font-black text-zinc-500 px-2 py-0.5 rounded bg-black/40 border border-zinc-800">
