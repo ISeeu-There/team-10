@@ -16,6 +16,8 @@ import { MatchDetailsModal } from './components/MatchDetailsModal';
 import { SquadRosterModal } from './components/SquadRosterModal';
 import { MerchShopModal } from './components/MerchShopModal';
 import { PartnersModal } from './components/PartnersModal';
+import { AuthModal } from './components/AuthModal';
+import { getCurrentSession, logoutUser, AUTH_CHANGE_EVENT } from './utils/authStorage';
 
 import {
   PLAYERS,
@@ -39,6 +41,80 @@ export default function App() {
   const [isSquadModalOpen, setIsSquadModalOpen] = useState(false);
   const [isMerchModalOpen, setIsMerchModalOpen] = useState(false);
   const [isPartnersModalOpen, setIsPartnersModalOpen] = useState(false);
+  const [isDashboardOpen, setIsDashboardOpen] = useState(false);
+
+  // Authentication state & routing (Persisted in localStorage)
+  const [authMode, setAuthMode] = useState<'login' | 'signup' | null>(null);
+  const [currentUser, setCurrentUser] = useState<{ name: string; email: string } | null>(() => {
+    const session = getCurrentSession();
+    return session ? { name: session.name, email: session.email } : null;
+  });
+
+  // Sync with URL hash (e.g. #/login, #/signup)
+  React.useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash.toLowerCase();
+      if (hash === '#login' || hash === '#/login') {
+        setAuthMode('login');
+      } else if (hash === '#signup' || hash === '#/signup') {
+        setAuthMode('signup');
+      }
+    };
+    handleHashChange();
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  // Listen for local & cross-tab auth changes
+  React.useEffect(() => {
+    const handleAuthChange = (e: Event) => {
+      const customEvent = e as CustomEvent;
+      if (customEvent.detail) {
+        setCurrentUser({
+          name: customEvent.detail.name,
+          email: customEvent.detail.email,
+        });
+      } else {
+        setCurrentUser(null);
+      }
+    };
+
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === 'streetteam_current_user') {
+        const session = getCurrentSession();
+        setCurrentUser(session ? { name: session.name, email: session.email } : null);
+      }
+    };
+
+    window.addEventListener(AUTH_CHANGE_EVENT, handleAuthChange);
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener(AUTH_CHANGE_EVENT, handleAuthChange);
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, []);
+
+  const handleOpenLogin = () => {
+    setAuthMode('login');
+    window.location.hash = '/login';
+  };
+
+  const handleOpenSignup = () => {
+    setAuthMode('signup');
+    window.location.hash = '/signup';
+  };
+
+  const handleCloseAuth = () => {
+    setAuthMode(null);
+    if (window.location.hash.includes('login') || window.location.hash.includes('signup')) {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  };
+
+  const handleLogout = () => {
+    logoutUser();
+    setCurrentUser(null);
+  };
 
   // Player carousel navigation handlers
   const handleNextPlayer = () => {
@@ -53,8 +129,6 @@ export default function App() {
     setActivePlayerIndex(index);
     setSelectedPlayerForModal(player);
   };
-
-  const [isDashboardOpen, setIsDashboardOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-[#0b0c0e] text-white selection:bg-red-600 selection:text-white flex flex-col items-center justify-start p-3 sm:p-5 lg:p-7 relative overflow-x-hidden">
@@ -73,6 +147,10 @@ export default function App() {
             onOpenPartners={() => setIsPartnersModalOpen(true)}
             onOpenMerch={() => setIsMerchModalOpen(true)}
             onOpenDashboard={() => setIsDashboardOpen(true)}
+            onOpenLogin={handleOpenLogin}
+            onOpenSignup={handleOpenSignup}
+            currentUser={currentUser}
+            onLogout={handleLogout}
           />
         </section>
 
@@ -196,6 +274,16 @@ export default function App() {
       {isDashboardOpen && (
         <Dashboard onClose={() => setIsDashboardOpen(false)} />
       )}
+
+      {/* Authentication Modal & Standalone Page View */}
+      <AuthModal
+        isOpen={authMode !== null}
+        initialMode={authMode || 'login'}
+        onClose={handleCloseAuth}
+        onLoginSuccess={(user) => {
+          setCurrentUser(user);
+        }}
+      />
 
     </div>
   );
